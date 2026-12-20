@@ -65,7 +65,7 @@ namespace totp
   int truncate(
       const std::vector<uchar>& hmac,
       int digitsLength,
-      whmac::Handle& handle)
+      const whmac::Handle& handle)
   {
     // take the lower four bits of the last byte
     size_t const hlen = handle.getLen();
