@@ -15,7 +15,7 @@ namespace totp
     InvalidUserInput,
     MissingLeadingZero,
     InvalidCounter,
-    WhmacError
+    WhmacError,
   };
 }
 

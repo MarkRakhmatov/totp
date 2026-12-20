@@ -2,8 +2,8 @@
 #include <openssl/evp.h>
 #include <openssl/err.h>
 #include <openssl/params.h>
-#include <cstddef>
 #include <array>
+#include <cstddef>
 #include <cstdio>
 #include <cstdlib>
 #include <expected>
@@ -17,7 +17,7 @@ namespace {
 
   char* getAlgoName(totp::SHA algo) {
     static auto opensslAlgo = std::array<std::string, 3>{ "SHA1", "SHA256", "SHA512" };
-    // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-constant-array-index)
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-constant-array-index,cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
     return opensslAlgo[static_cast<size_t>(algo)].data();
   }
 }
@@ -37,12 +37,12 @@ namespace whmac {
     handle.mMac = mac;
     handle.mAlgo = algo;
 
-    handle.mMacParams[0] = OSSL_PARAM_construct_utf8_string(
+    handle.mMacParams.at(0) = OSSL_PARAM_construct_utf8_string(
         "digest",
         getAlgoName(algo),
         0
         );
-    handle.mMacParams[1] = OSSL_PARAM_construct_end();
+    handle.mMacParams.at(1) = OSSL_PARAM_construct_end();
     return handle;
   }
 
@@ -77,7 +77,7 @@ namespace whmac {
   {
     size_t dlen = EVP_MAC_CTX_get_mac_size (mCtx);
     if (buffer == nullptr) {
-      return ssize_t(dlen);
+      return static_cast<ssize_t>(dlen);
     }
 
     if (dlen > buflen) {
@@ -88,6 +88,6 @@ namespace whmac {
     EVP_MAC_CTX_free (mCtx);
     mCtx = nullptr;
 
-    return ssize_t(dlen);
+    return static_cast<ssize_t>(dlen);
   }
 }
