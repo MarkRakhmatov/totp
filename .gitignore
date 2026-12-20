@@ -39,6 +39,7 @@
 
 # debug information files
 *.dwo
+/.qtcreator/*.user
 Temporary
 Build
 /CMakeLists.txt.user
