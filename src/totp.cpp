@@ -74,7 +74,7 @@ namespace totp
 
     // Starting from the offset, take the successive 4 bytes while stripping the topmost bit to prevent it being handled as a signed integer
     // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic,modernize-avoid-c-style-cast)
-    uint32_t const binCode = ((uint32_t)(hmac.at(offset) & 0x7fU) << 24U) | ((uint32_t)(hmac.at(offset + 1) & 0xffU) << 16U) | ((uint32_t)(hmac.at(offset + 2) & 0xffU) << 8U) | ((uint32_t)(hmac.at(offset + 3U) & 0xffU));
+    uint32_t const binCode = (static_cast<uint32_t>(hmac.at(offset) & 0x7fU) << 24U) | (static_cast<uint32_t>(hmac.at(offset + 1) & 0xffU) << 16U) | (static_cast<uint32_t>(hmac.at(offset + 2) & 0xffU) << 8U) | (static_cast<uint32_t>(hmac.at(offset + 3U) & 0xffU));
 
     uint64_t mod = 1;
     for (int i = 0; i < digitsLength; ++i) {
@@ -96,7 +96,7 @@ namespace totp
   {
     auto normStr = std::string{};
     normStr.reserve(str.size());
-    for (auto ch : str) {
+    for (const char ch : str) {
       if (static_cast<int>(ch) <= -1 || ((::isalnum(ch) == 0) && ch != '='&& ch != ' ')) {
         return {};
       }
@@ -123,7 +123,7 @@ namespace totp
       long long count,
       whmac::Handle& handle)
   {
-    auto normalizedSecret = normalizeSecret(str);
+    const auto normalizedSecret = normalizeSecret(str);
     if (normalizedSecret.empty()) {
       return {};
     }
@@ -137,7 +137,7 @@ namespace totp
     std::array<uchar, gByteSize> cReverseByteOrder{};
     reverseBytes(count, cReverseByteOrder);
 
-    auto err = handle.setKey(secret.data(), secret.size());
+    const auto err = handle.setKey(secret.data(), secret.size());
     if (err != Error::NoError) {
       return {};
     }
