@@ -65,22 +65,22 @@ namespace totp
   int truncate(
       const std::vector<uchar>& hmac,
       int digitsLength,
-      whmac::Handle& handle)
+      const whmac::Handle& handle)
   {
     // take the lower four bits of the last byte
     size_t const hlen = handle.getLen();
     // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-    uint32_t const offset = hmac[hlen - 1] & 0x0fU;
+    uint32_t const offset = hmac.at(hlen - 1) & 0x0fU;
 
-            // Starting from the offset, take the successive 4 bytes while stripping the topmost bit to prevent it being handled as a signed integer
-            // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-    uint32_t const binCode = ((uint32_t)(hmac[offset] & 0x7fU) << 24U) | ((uint32_t)(hmac[offset + 1] & 0xffU) << 16U) | ((uint32_t)(hmac[offset + 2] & 0xffU) << 8U) | ((uint32_t)(hmac[offset + 3U] & 0xffU));
+    // Starting from the offset, take the successive 4 bytes while stripping the topmost bit to prevent it being handled as a signed integer
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic,modernize-avoid-c-style-cast)
+    uint32_t const binCode = (static_cast<uint32_t>(hmac.at(offset) & 0x7fU) << 24U) | (static_cast<uint32_t>(hmac.at(offset + 1) & 0xffU) << 16U) | (static_cast<uint32_t>(hmac.at(offset + 2) & 0xffU) << 8U) | (static_cast<uint32_t>(hmac.at(offset + 3U) & 0xffU));
 
     uint64_t mod = 1;
     for (int i = 0; i < digitsLength; ++i) {
       mod *= gModStep;
     }
-    int const token = (int)(((uint64_t)binCode) % mod);
+    int const token = static_cast<int>((static_cast<uint64_t>(binCode)) % mod);
 
     return token;
   }
@@ -96,8 +96,8 @@ namespace totp
   {
     auto normStr = std::string{};
     normStr.reserve(str.size());
-    for (auto ch : str) {
-      if (int(ch) <= -1 || ((::isalnum(ch) == 0) && ch != '='&& ch != ' ')) {
+    for (const char ch : str) {
+      if (static_cast<int>(ch) <= -1 || ((::isalnum(ch) == 0) && ch != '='&& ch != ' ')) {
         return {};
       }
       if (ch != ' ') {
@@ -123,7 +123,7 @@ namespace totp
       long long count,
       whmac::Handle& handle)
   {
-    auto normalizedSecret = normalizeSecret(str);
+    const auto normalizedSecret = normalizeSecret(str);
     if (normalizedSecret.empty()) {
       return {};
     }
@@ -137,7 +137,7 @@ namespace totp
     std::array<uchar, gByteSize> cReverseByteOrder{};
     reverseBytes(count, cReverseByteOrder);
 
-    auto err = handle.setKey(secret.data(), secret.size());
+    const auto err = handle.setKey(secret.data(), secret.size());
     if (err != Error::NoError) {
       return {};
     }
@@ -273,7 +273,7 @@ namespace totp
     Period period,
     SHA algo)
   {
-    return getTotpAt (secret, (long)time(nullptr), digits, period, algo);
+    return getTotpAt (secret, static_cast<long>(time(nullptr)), digits, period, algo);
   }
 
   std::expected<int64_t, Error> totpToInt(const std::string& otp)

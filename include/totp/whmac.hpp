@@ -1,4 +1,5 @@
-#pragma once
+#ifndef TOTP_WHMAC_HPP
+#define TOTP_WHMAC_HPP
 
 #include <openssl/evp.h>
 #include <array>
@@ -106,3 +107,5 @@ namespace whmac {
     size_t mLen{0};
   };
 }
+
+#endif // TOTP_WHMAC_HPP

@@ -39,7 +39,7 @@ CheckOptions:
   - key: readability-identifier-naming.LocalConstexprVariablePrefix
     value: ''
   - key: readability-identifier-naming.GlobalConstexprVariableCase
-    value: camelBack
+    value: CamelCase
   - key: readability-identifier-naming.GlobalConstexprVariablePrefix
     value: g
   - key: readability-identifier-naming.GlobalConstantCase

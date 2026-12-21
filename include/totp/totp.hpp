@@ -1,4 +1,5 @@
-#pragma once
+#ifndef TOTP_HPP
+#define TOTP_HPP
 #include <cstdint>
 #include <string>
 #include <expected>
@@ -111,3 +112,5 @@ namespace totp
    */
   std::expected<int64_t, Error>  totpToInt(const std::string& otp);
 }
+
+#endif  // TOTP_HPP

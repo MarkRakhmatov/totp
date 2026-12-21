@@ -13,7 +13,7 @@ env:
 jobs:
   prepare_new_version:
     name: Prepare version number for commit
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
     - uses: actions/checkout@v7
 
@@ -50,7 +50,7 @@ jobs:
       # To add more build types (Release, Debug, RelWithDebInfo, etc.) customize the build_type list.
       matrix:
         os:
-          - ubuntu-latest
+          - ubuntu-24.04
           - windows-2022
         build_type:
           - Release
@@ -61,32 +61,18 @@ jobs:
           - cl
         generator:
           - "Ninja Multi-Config"
+        package_generator:
+          - ZIP
+          - TBZ2
         include:
-          # Add appropriate variables for gcov version required. This will intentionally break
-          # if you try to use a compiler that does not have gcov set
           - cpp_compiler: g++-14
             gcov_executable: gcov-14
+            generator: "Ninja Multi-Config"
+            package_generator: TBZ2
 
           - cpp_compiler: clang++
             gcov_executable: "llvm-cov gcov"
-
-          # Set up preferred package generators, for given build configurations
-          - os: windows-2022
-            cpp_compiler: cl
-            generator: "Visual Studio 17 2022"
-            build_type: Release
-            package_generator: ZIP
-
-          - os: ubuntu-latest
-            cpp_compiler: g++-14
-            generator: "Unix Makefiles"
-            build_type: Release
-            package_generator: TBZ2
-
-          - os: ubuntu-latest
-            cpp_compiler: clang++
-            generator: "Unix Makefiles"
-            build_type: Release
+            generator: "Ninja Multi-Config"
             package_generator: TBZ2
 
         exclude:
@@ -94,22 +80,26 @@ jobs:
             cpp_compiler: g++-14
           - os: windows-2022
             cpp_compiler: clang++
-          - os: ubuntu-latest
+          - os: windows-2022
+            package_generator: TBZ2
+          - os: ubuntu-24.04
             cpp_compiler: cl
+          - os: ubuntu-24.04
+            package_generator: ZIP
 
     steps:
     - uses: actions/checkout@v7
 
     - name: Install format dependencies
-      if: ${{ matrix.os == 'ubuntu-latest' && matrix.cpp_compiler == env.CLANG_COMPILER }}
+      if: ${{ matrix.os == 'ubuntu-24.04' && matrix.cpp_compiler == env.CLANG_COMPILER }}
       run: pip3 install cmake_format==0.6.11 pyyaml
 
     - name: Check CMake style
-      if: ${{ matrix.os == 'ubuntu-latest' && matrix.cpp_compiler == env.CLANG_COMPILER }}
+      if: ${{ matrix.os == 'ubuntu-24.04' && matrix.cpp_compiler == env.CLANG_COMPILER }}
       run: cmake-format --check ./CMakeLists.txt
 
     - uses: DoozyX/clang-format-lint-action@v0.20
-      if: ${{ matrix.os == 'ubuntu-latest' && matrix.cpp_compiler == env.CLANG_COMPILER }}
+      if: ${{ matrix.os == 'ubuntu-24.04' && matrix.cpp_compiler == env.CLANG_COMPILER }}
       with:
         source: '.'
         exclude: './third_party ./external'
@@ -145,6 +135,7 @@ jobs:
     - name: Install NASM
       if: ${{ contains(matrix.os, 'windows') }}
       uses: ilammy/setup-nasm@v1
+
 
     - name: Configure CMake
       # Configure CMake in a 'build' subdirectory. `CMAKE_BUILD_TYPE` is only required if you are using a single-configuration generator such as make.
@@ -183,7 +174,7 @@ jobs:
         ctest -C ${{matrix.build_type}} -V
 
     - name: Coverage - Collect on Unix
-      if: ${{ matrix.os == 'ubuntu-latest' && matrix.build_type == 'Debug'}}
+      if: ${{ matrix.os == 'ubuntu-24.04' && matrix.build_type == 'Debug'}}
       working-directory: ${{ github.workspace }}/build
       # Execute tests defined by the CMake configuration.
       # See https://cmake.org/cmake/help/latest/manual/ctest.1.html for more detail
@@ -229,8 +220,8 @@ jobs:
         cpack -C ${{matrix.build_type}} -G ${{matrix.package_generator}}
 
     - name: Upload package artifact
-      if: matrix.package_generator != ''
-      uses: actions/upload-artifact@v7
+      if: ${{ github.ref_name == 'main' && github.event_name == 'push' && matrix.package_generator != ''}}
+      uses: actions/upload-artifact@v6
       with:
         name: "package-${{matrix.os}}-${{matrix.cpp_compiler}}-${{matrix.generator}}"
         path: build/*-Release-*.*
@@ -245,7 +236,7 @@ jobs:
   tag_and_release:
     name: Tag and release
     if: ${{ github.ref_name == 'main' && github.event_name == 'push'}}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: [prepare_new_version, build]
     permissions:
       # permission required to create tag
