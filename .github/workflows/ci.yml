@@ -156,7 +156,7 @@ jobs:
     - name: Build
       run: |
         # Build your program with the given configuration. Note that --config is needed because the default Windows generator is a multi-config generator (Visual Studio generator).
-        cmake --build ${{ github.workspace }}/build -DTOTP_PROJECT_VERSION=${{ needs.prepare_new_version.outputs.version }} --config ${{ matrix.build_type }} --verbose
+        cmake --build ${{ github.workspace }}/build -DTOTP_PROJECT_VERSION=${{ needs.prepare_new_version.outputs.version || 'v0.0.1' }} --config ${{ matrix.build_type }} --verbose
 
     - name: Test
       working-directory: ${{ github.workspace }}/build/test
