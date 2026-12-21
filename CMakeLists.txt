@@ -6,9 +6,15 @@ cmake_minimum_required(VERSION 3.27...4.2.0)
 # and -std=c++23 and -std=gnu++23 for example when compiling with PCH enabled
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+set(TOTP_PROJECT_VERSION
+    "0.0.1"
+    CACHE STRING "Project version"
+)
+string(REGEX REPLACE "^[vV]" "" TOTP_PROJECT_VERSION "${TOTP_PROJECT_VERSION}")
+
 project(
   totp
-  VERSION 0.1.1
+  VERSION ${TOTP_PROJECT_VERSION}
   LANGUAGES CXX
   DESCRIPTION "C++ 23 Time-based One-Time Password library"
 )
@@ -36,7 +42,7 @@ endif()
 
 include(cmake/CPM.cmake)
 
-CPMAddPackage("gh:MarkRakhmatov/base32#476f4d86c48cc7eb90a0a04487e22765766e687d") # v0.1.3
+CPMAddPackage("gh:MarkRakhmatov/base32#5f5784e105a30aef54c5e732f0ceb24a1714fa07") # v0.1.4
 
 CPMAddPackage(
   NAME openssl-cmake
