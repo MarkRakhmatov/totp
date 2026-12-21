@@ -224,7 +224,7 @@ jobs:
       uses: actions/upload-artifact@v6
       with:
         name: "package-${{matrix.os}}-${{matrix.cpp_compiler}}-${{matrix.generator}}"
-        path: build/*-Release-*.*
+        path: build/*-${{matrix.build_type}}-*.*
 
     - name: Deploy Pages
       if: ${{ github.event_name == 'push' && github.ref_name == 'main' && matrix.cpp_compiler == env.CLANG_COMPILER && matrix.build_type == 'Release' }}
