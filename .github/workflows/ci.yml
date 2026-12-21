@@ -221,9 +221,9 @@ jobs:
 
     - name: Upload package artifact
       if: ${{ github.ref_name == 'main' && github.event_name == 'push' && matrix.package_generator != ''}}
-      uses: actions/upload-artifact@v6
+      uses: actions/upload-artifact@v7
       with:
-        name: "package-${{matrix.os}}-${{matrix.cpp_compiler}}-${{matrix.generator}}"
+        name: "package-${{matrix.os}}-${{matrix.cpp_compiler}}-${{matrix.build_type}}-${{matrix.generator}}"
         path: build/*-${{matrix.build_type}}-*.*
 
     - name: Deploy Pages
