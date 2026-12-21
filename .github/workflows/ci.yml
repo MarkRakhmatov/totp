@@ -142,6 +142,7 @@ jobs:
       # See https://cmake.org/cmake/help/latest/variable/CMAKE_BUILD_TYPE.html?highlight=cmake_build_type
       run: >
         cmake -B ${{ github.workspace }}/build
+        -DTOTP_PROJECT_VERSION=${{ needs.prepare_new_version.outputs.version || 'v0.0.1' }}
         -G "${{matrix.generator}}"
         -DCMAKE_CXX_COMPILER=${{ matrix.cpp_compiler }}
         -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
@@ -150,13 +151,13 @@ jobs:
         -D${{ env.PROJECT_NAME }}_ENABLE_COVERAGE:BOOL=${{ matrix.build_type == 'Debug' }}
         -D${{ env.PROJECT_NAME }}_BUILD_FUZZ_TESTS:BOOL=${{ matrix.cpp_compiler == env.CLANG_COMPILER && matrix.build_type == 'Debug' }}
         -D${{ env.PROJECT_NAME }}_DOC=${{ github.event_name == 'push' && github.ref_name == 'main' && matrix.cpp_compiler == env.CLANG_COMPILER && matrix.build_type == 'Release' }}
-        -DDOXYGEN_PROJECT_NUMBER=${{needs.prepare_new_version.outputs.version}}
+        -DDOXYGEN_PROJECT_NUMBER=${{needs.prepare_new_version.outputs.version || 'v0.0.1' }}
         -S ${{ github.workspace }}
 
     - name: Build
       run: |
         # Build your program with the given configuration. Note that --config is needed because the default Windows generator is a multi-config generator (Visual Studio generator).
-        cmake --build ${{ github.workspace }}/build -DTOTP_PROJECT_VERSION=${{ needs.prepare_new_version.outputs.version || 'v0.0.1' }} --config ${{ matrix.build_type }} --verbose
+        cmake --build ${{ github.workspace }}/build --config ${{ matrix.build_type }} --verbose
 
     - name: Test
       working-directory: ${{ github.workspace }}/build/test
