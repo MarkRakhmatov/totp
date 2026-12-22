@@ -6,6 +6,12 @@ cmake_minimum_required(VERSION 3.27...4.2.0)
 # and -std=c++23 and -std=gnu++23 for example when compiling with PCH enabled
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+set(TOTP_PROJECT_VERSION
+    "0.0.1"
+    CACHE STRING "Project version"
+)
+string(REGEX REPLACE "^[vV]" "" TOTP_PROJECT_VERSION "${TOTP_PROJECT_VERSION}")
+
 project(
   totp
   VERSION ${TOTP_PROJECT_VERSION}
